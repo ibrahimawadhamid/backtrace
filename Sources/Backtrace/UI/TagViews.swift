@@ -1,3 +1,4 @@
+import BacktraceCore
 import SwiftUI
 
 struct TagPill: View {

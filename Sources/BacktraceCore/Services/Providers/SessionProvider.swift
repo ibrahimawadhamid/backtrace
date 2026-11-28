@@ -1,12 +1,12 @@
 import Foundation
 
-protocol SessionProvider {
+package protocol SessionProvider {
     var assistant: AssistantKind { get }
     func sessions() throws -> [AssistantSession]
 }
 
-enum FileMetadata {
-    static func values(for url: URL) -> (modified: Date, size: Int64) {
+package enum FileMetadata {
+    package static func values(for url: URL) -> (modified: Date, size: Int64) {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         return (
             values?.contentModificationDate ?? .distantPast,
@@ -14,7 +14,7 @@ enum FileMetadata {
         )
     }
 
-    static func files(
+    package static func files(
         below root: URL,
         extensions: Set<String>,
         excludingPathComponents: Set<String> = []
@@ -46,8 +46,8 @@ enum FileMetadata {
     }
 }
 
-enum SessionText {
-    static func firstPrompt(in objects: [[String: Any]], assistant: AssistantKind) -> String? {
+package enum SessionText {
+    package static func firstPrompt(in objects: [[String: Any]], assistant: AssistantKind) -> String? {
         for object in objects {
             if let value = messageText(from: object, assistant: assistant, requestedRole: .user),
                value.isUsefulPrompt {
@@ -57,7 +57,7 @@ enum SessionText {
         return nil
     }
 
-    static func messageText(
+    package static func messageText(
         from object: [String: Any],
         assistant: AssistantKind,
         requestedRole: TranscriptRole? = nil
@@ -101,5 +101,34 @@ enum SessionText {
             return JSONValue.textContent(object["content"])
                 ?? JSONValue.string(object, keys: ["text", "message", "prompt"])
         }
+    }
+}
+
+package enum Parallel {
+    /// `compactMap` spread across all cores, keeping the input order. Session
+    /// files are independent, and parsing thousands of them is CPU-bound.
+    package static func compactMap<Input, Output>(
+        _ inputs: [Input],
+        _ transform: (Input) -> Output?
+    ) -> [Output] {
+        guard inputs.count > 1 else { return inputs.compactMap(transform) }
+        var results = [Output?](repeating: nil, count: inputs.count)
+        results.withUnsafeMutableBufferPointer { buffer in
+            nonisolated(unsafe) let slots = buffer
+            withoutActuallyEscaping(transform) { transform in
+                nonisolated(unsafe) let work = transform
+                nonisolated(unsafe) let items = inputs
+                DispatchQueue.concurrentPerform(iterations: inputs.count) { index in
+                    slots[index] = work(items[index])
+                }
+            }
+        }
+        return results.compactMap { $0 }
+    }
+}
+
+extension Array {
+    package func parallelCompactMap<Output>(_ transform: (Element) -> Output?) -> [Output] {
+        Parallel.compactMap(self, transform)
     }
 }

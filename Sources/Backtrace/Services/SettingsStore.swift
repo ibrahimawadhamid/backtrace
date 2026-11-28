@@ -1,3 +1,4 @@
+import BacktraceCore
 import AppKit
 import Combine
 import Foundation

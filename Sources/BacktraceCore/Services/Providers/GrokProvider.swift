@@ -1,24 +1,23 @@
 import Foundation
 
-struct GrokProvider: SessionProvider {
-    let assistant = AssistantKind.grok
-    let roots: [URL]
+package struct GrokProvider: SessionProvider {
+    package let assistant = AssistantKind.grok
+    package let roots: [URL]
 
-    init(home: URL) {
+    package init(home: URL) {
         roots = AssistantKind.grok.defaultHistoryRoots(home: home)
     }
 
-    init(roots: [URL]) {
+    package init(roots: [URL]) {
         self.roots = roots
     }
 
-    func sessions() throws -> [AssistantSession] {
+    package func sessions() throws -> [AssistantSession] {
         let candidates = roots.flatMap {
             FileMetadata.files(below: $0, extensions: ["jsonl", "json"])
         }
         var bestByID: [String: AssistantSession] = [:]
-        for url in candidates {
-            guard let candidate = try? session(at: url) else { continue }
+        for candidate in candidates.parallelCompactMap({ try? session(at: $0) }) {
             if let existing = bestByID[candidate.sessionID] {
                 let candidateScore = metadataScore(candidate)
                 let existingScore = metadataScore(existing)

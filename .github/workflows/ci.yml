@@ -69,3 +69,24 @@ jobs:
           file "$app_path/Contents/MacOS/Backtrace" | grep -q "arm64"
           codesign --verify --deep --strict --verbose=2 "$app_path"
           hdiutil verify "$dmg_path"
+
+  linux:
+    name: Linux core and command
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: swift:6.2
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Run tests
+        run: make test
+
+      - name: Build command
+        run: |
+          make cli
+          "$(swift build -c release --product backtrace-cli --static-swift-stdlib --show-bin-path)/backtrace-cli" --version

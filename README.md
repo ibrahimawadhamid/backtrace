@@ -163,6 +163,31 @@ Backtrace is a native SwiftUI application built with Swift and Foundation only. 
 
 The app detects executables in common user, Homebrew, and application locations, then falls back to resolving commands through the user's `zsh` login shell. Only assistants that are actually installed are shown.
 
+## Command line (macOS and Linux)
+
+`backtrace` is a terminal companion to the app. It reads the same histories with the same parsers, so it also works on Linux machines and over SSH, where the app cannot run.
+
+```bash
+backtrace                      # interactive picker: type to filter, Enter to resume
+backtrace list -a claude -n 20 # newest sessions, filtered by assistant
+backtrace list -p . parser     # sessions in this folder or below, matching "parser"
+backtrace show 3f2a9c1e        # details and transcript preview
+backtrace resume 3f2a9c1e      # resume in this terminal
+backtrace command 3f2a9c1e     # print the resume command
+backtrace list --json          # machine-readable output
+```
+
+Sessions are named by ID or by the first few characters of one. In the picker, Tab cycles through assistants, → opens the transcript, and Ctrl-Y prints the resume command instead of running it. When output is not a terminal, `backtrace` behaves like `backtrace list`. Favorites and tags live in the app's preferences and are not shown in the terminal.
+
+Install it with:
+
+```bash
+make install-cli               # builds a release binary into ~/.local/bin/backtrace
+make install-cli PREFIX=/usr/local
+```
+
+On Linux this needs a Swift 6 toolchain ([swiftly](https://www.swift.org/install/linux/) installs one) and produces a binary with the Swift runtime linked in. The SwiftUI app is skipped there, and `make test` runs the platform-independent tests.
+
 ## Build from source
 
 Requirements:
@@ -184,16 +209,20 @@ The app is created at `dist/Backtrace.app`. To create the drag-to-install disk i
 make dmg
 ```
 
+When `xcode-select` points at the Command Line Tools, `make` uses `/Applications/Xcode.app` if it exists, because the Command Line Tools do not include SwiftUI's macro plugins. Set `DEVELOPER_DIR` to choose another Xcode.
+
 Build scripts use only tools included with macOS and Xcode. Local output is ad-hoc signed. Shipping a broadly trusted public binary requires a Developer ID Application certificate and Apple notarization.
 
 Useful commands:
 
 ```bash
-make build   # Debug Swift build
-make test    # Deterministic provider and formatter tests
-make app     # Release app bundle
-make dmg     # Release app plus disk image
-make clean   # Remove local Swift and dist output
+make build        # Debug Swift build
+make test         # Deterministic provider and formatter tests
+make app          # Release app bundle
+make dmg          # Release app plus disk image
+make cli          # Release build of the backtrace command
+make install-cli  # Install the command as ~/.local/bin/backtrace
+make clean        # Remove local Swift and dist output
 ```
 
 The live-history scanner test is opt-in because local histories may be sensitive:
@@ -205,14 +234,18 @@ BACKTRACE_LIVE_TEST=1 swift test --filter testLiveScannerWhenExplicitlyEnabled
 ## Project structure
 
 ```text
-Sources/Backtrace/
-├── App/                 App entry point and commands
+Sources/BacktraceCore/   Platform-independent library (macOS and Linux)
 ├── Models/              Assistant, session, and navigation types
-├── Services/
+├── Services/            Scanning, installation detection, transcripts
 │   └── Providers/       One history adapter per assistant
-├── UI/                  SwiftUI navigation, browser, details, and settings
 └── Utilities/           JSONL, dates, strings, and parsing helpers
-Tests/BacktraceTests/     Deterministic fixtures and integration tests
+Sources/Backtrace/       macOS app
+├── App/                 App entry point and commands
+├── Services/            Session and settings stores
+└── UI/                  SwiftUI navigation, browser, details, and settings
+Sources/BacktraceCLI/    backtrace command and terminal picker
+Tests/BacktraceCoreTests/ Provider, parser, and formatter fixtures (both platforms)
+Tests/BacktraceTests/     App store tests (macOS)
 packaging/               Info.plist, app artwork, and attributed agent marks
 scripts/                 App, icon, and DMG build scripts
 dist/                    Checked-in installable release artifacts

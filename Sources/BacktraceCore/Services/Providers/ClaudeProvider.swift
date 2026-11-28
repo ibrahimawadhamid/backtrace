@@ -1,24 +1,24 @@
 import Foundation
 
-struct ClaudeProvider: SessionProvider {
-    let assistant = AssistantKind.claude
-    let configDirectories: [ClaudeConfigDirectory]
+package struct ClaudeProvider: SessionProvider {
+    package let assistant = AssistantKind.claude
+    package let configDirectories: [ClaudeConfigDirectory]
 
-    init(configDirectories: [ClaudeConfigDirectory]) {
+    package init(configDirectories: [ClaudeConfigDirectory]) {
         self.configDirectories = configDirectories
     }
 
-    init(home: URL) {
+    package init(home: URL) {
         configDirectories = ClaudeConfigDirectories.resolve(home: home)
     }
 
-    func sessions() throws -> [AssistantSession] {
+    package func sessions() throws -> [AssistantSession] {
         configDirectories.flatMap { directory in
             FileMetadata.files(
                 below: directory.projectsRoot,
                 extensions: ["jsonl"],
                 excludingPathComponents: ["subagents"]
-            ).compactMap { try? session(at: $0, in: directory) }
+            ).parallelCompactMap { try? session(at: $0, in: directory) }
         }
     }
 

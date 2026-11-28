@@ -1,20 +1,20 @@
 import Foundation
 
-protocol SessionScanning: Sendable {
+package protocol SessionScanning: Sendable {
     func scan(
         addedClaudeConfigDirectories: [String],
         hiddenClaudeConfigDirectories: Set<String>
     ) async -> ScanResult
 }
 
-struct SessionScanner: SessionScanning, Sendable {
-    let home: URL
+package struct SessionScanner: SessionScanning, Sendable {
+    package let home: URL
 
-    init(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+    package init(home: URL = FileManager.default.homeDirectoryForCurrentUser) {
         self.home = home
     }
 
-    func scan(
+    package func scan(
         addedClaudeConfigDirectories: [String] = [],
         hiddenClaudeConfigDirectories: Set<String> = []
     ) async -> ScanResult {

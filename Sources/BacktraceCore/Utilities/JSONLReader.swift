@@ -1,32 +1,37 @@
 import Foundation
 
-enum JSONLReader {
-    static func sampledObjects(
+package enum JSONLReader {
+    package static func sampledObjects(
         at url: URL,
         prefixBytes: Int = 98_304,
         suffixBytes: Int = 65_536
     ) throws -> [[String: Any]] {
-        let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-        guard !data.isEmpty else { return [] }
+        // Read only the two slices that get parsed. Transcripts run to
+        // hundreds of megabytes, and memory mapping is not guaranteed to be
+        // lazy (Foundation on Linux reads the whole file).
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        let size = Int(try handle.seekToEnd())
+        guard size > 0 else { return [] }
+        try handle.seek(toOffset: 0)
 
-        if data.count <= prefixBytes + suffixBytes {
-            return objects(in: data)
+        if size <= prefixBytes + suffixBytes {
+            return objects(in: try handle.readToEnd() ?? Data())
         }
 
-        var result = objects(in: Data(data.prefix(prefixBytes)), dropIncompleteLastLine: true)
-        let suffixStart = max(prefixBytes, data.count - suffixBytes)
-        var alignedStart = suffixStart
-        while alignedStart < data.count, data[alignedStart] != 0x0A {
-            alignedStart += 1
-        }
-        if alignedStart < data.count {
-            let suffix = Data(data[(alignedStart + 1)...])
-            result.append(contentsOf: objects(in: suffix))
+        let prefix = try handle.read(upToCount: prefixBytes) ?? Data()
+        var result = objects(in: prefix, dropIncompleteLastLine: true)
+        let suffixStart = max(prefixBytes, size - suffixBytes)
+        try handle.seek(toOffset: UInt64(suffixStart))
+        let tail = try handle.readToEnd() ?? Data()
+        // Skip the partial line the suffix starts in.
+        if let newline = tail.firstIndex(of: 0x0A), newline < tail.endIndex {
+            result.append(contentsOf: objects(in: Data(tail[tail.index(after: newline)...])))
         }
         return result
     }
 
-    static func objects(
+    package static func objects(
         at url: URL,
         until shouldStop: ([String: Any], Int) -> Bool = { _, _ in false }
     ) throws -> ([[String: Any]], Bool) {

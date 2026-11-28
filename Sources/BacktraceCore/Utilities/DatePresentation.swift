@@ -1,7 +1,7 @@
 import Foundation
 
-enum DatePresentation {
-    static func relative(_ date: Date, relativeTo now: Date = Date()) -> String {
+package enum DatePresentation {
+    package static func relative(_ date: Date, relativeTo now: Date = Date()) -> String {
         let interval = date.timeIntervalSince(now)
         let magnitude = abs(interval)
 
@@ -29,15 +29,15 @@ enum DatePresentation {
             : "\(unit.value) \(label) ago"
     }
 
-    static func dateTime(_ date: Date) -> String {
+    package static func dateTime(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .shortened)
     }
 
-    static func time(_ date: Date) -> String {
+    package static func time(_ date: Date) -> String {
         date.formatted(date: .omitted, time: .shortened)
     }
 
-    static func fullyQualified(_ date: Date) -> String {
+    package static func fullyQualified(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = .autoupdatingCurrent
         formatter.calendar = .autoupdatingCurrent

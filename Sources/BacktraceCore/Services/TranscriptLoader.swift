@@ -1,9 +1,13 @@
 import Foundation
 
-struct TranscriptLoader: Sendable {
-    let installations: [AssistantInstallation]
+package struct TranscriptLoader: Sendable {
+    package let installations: [AssistantInstallation]
 
-    func load(_ session: AssistantSession) async -> TranscriptPreview {
+    package init(installations: [AssistantInstallation]) {
+        self.installations = installations
+    }
+
+    package func load(_ session: AssistantSession) async -> TranscriptPreview {
         let worker = Task.detached(priority: .userInitiated) {
             do {
                 try Task.checkCancellation()

@@ -1,31 +1,28 @@
 import Foundation
 
-struct CodexProvider: SessionProvider {
-    let assistant = AssistantKind.codex
-    let roots: [URL]
-    let indexURL: URL
+package struct CodexProvider: SessionProvider {
+    package let assistant = AssistantKind.codex
+    package let roots: [URL]
+    package let indexURL: URL
 
-    init(home: URL) {
+    package init(home: URL) {
         roots = AssistantKind.codex.defaultHistoryRoots(home: home)
         indexURL = roots[0].deletingLastPathComponent().appendingPathComponent("session_index.jsonl")
     }
 
-    init(roots: [URL], indexURL: URL) {
+    package init(roots: [URL], indexURL: URL) {
         self.roots = roots
         self.indexURL = indexURL
     }
 
-    func sessions() throws -> [AssistantSession] {
+    package func sessions() throws -> [AssistantSession] {
         let titles = titleIndex()
         var result: [AssistantSession] = []
 
         for root in roots {
             let isArchived = root.lastPathComponent == "archived_sessions"
-            for url in FileMetadata.files(below: root, extensions: ["jsonl"]) {
-                guard let session = try? session(at: url, titles: titles, isArchived: isArchived) else {
-                    continue
-                }
-                result.append(session)
+            result += FileMetadata.files(below: root, extensions: ["jsonl"]).parallelCompactMap { url in
+                try? session(at: url, titles: titles, isArchived: isArchived)
             }
         }
         return result

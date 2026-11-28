@@ -1,14 +1,20 @@
 import Foundation
 
-struct InstallationDetector {
-    let home: URL
+package struct InstallationDetector {
+    package let home: URL
 
-    func detectAll() -> [AssistantInstallation] {
+    package init(home: URL) {
+        self.home = home
+    }
+
+    package func detectAll() -> [AssistantInstallation] {
         let directMatches = Dictionary(uniqueKeysWithValues: AssistantKind.allCases.compactMap { kind in
             directCandidatePaths(for: kind).first(where: isUsableExecutable).map { (kind, $0) }
         })
         let unresolved = AssistantKind.allCases.filter { directMatches[$0] == nil }
-        let shellMatches = unresolved.isEmpty ? [:] : resolveAllWithLoginShell()
+        let shellMatches = unresolved.isEmpty || LoginShellEnvironment.isShellLookupDisabled
+            ? [:]
+            : resolveAllWithLoginShell()
 
         return AssistantKind.allCases.compactMap { kind in
             guard let executable = directMatches[kind] ?? shellMatches[kind], isUsableExecutable(executable) else {

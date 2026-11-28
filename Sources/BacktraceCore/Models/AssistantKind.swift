@@ -1,14 +1,14 @@
 import Foundation
 
-enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
+package enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
     case codex
     case claude
     case grok
     case openCode
 
-    var id: String { rawValue }
+    package var id: String { rawValue }
 
-    var displayName: String {
+    package var displayName: String {
         switch self {
         case .codex: "Codex"
         case .claude: "Claude Code"
@@ -17,7 +17,7 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
         }
     }
 
-    var executableName: String {
+    package var executableName: String {
         switch self {
         case .codex: "codex"
         case .claude: "claude"
@@ -26,7 +26,7 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
         }
     }
 
-    var symbolName: String {
+    package var symbolName: String {
         switch self {
         case .codex: "sparkles"
         case .claude: "sun.max.fill"
@@ -35,7 +35,7 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
         }
     }
 
-    var iconAssetName: String {
+    package var iconAssetName: String {
         switch self {
         case .codex: "codex"
         case .claude: "claude"
@@ -44,7 +44,7 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
         }
     }
 
-    var colorToken: String {
+    package var colorToken: String {
         switch self {
         case .codex: "codex"
         case .claude: "claude"
@@ -53,7 +53,7 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
         }
     }
 
-    func defaultHistoryRoots(home: URL) -> [URL] {
+    package func defaultHistoryRoots(home: URL) -> [URL] {
         switch self {
         case .codex:
             let codexHome = LoginShellEnvironment.value(for: "CODEX_HOME")
@@ -73,10 +73,10 @@ enum AssistantKind: String, CaseIterable, Codable, Hashable, Identifiable, Senda
     }
 }
 
-struct AssistantInstallation: Identifiable, Hashable, Sendable {
-    let kind: AssistantKind
-    let executableURL: URL
-    let version: String?
+package struct AssistantInstallation: Identifiable, Hashable, Sendable {
+    package let kind: AssistantKind
+    package let executableURL: URL
+    package let version: String?
 
-    var id: AssistantKind { kind }
+    package var id: AssistantKind { kind }
 }

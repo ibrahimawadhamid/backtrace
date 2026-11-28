@@ -8,17 +8,26 @@ import Foundation
 /// `.zshrc`, where many people define these variables. Resolved once per launch
 /// because shell startup is relatively expensive and scans repeat every two
 /// minutes.
-enum LoginShellEnvironment {
-    static let values: [String: String] = loadFromShell()
+package enum LoginShellEnvironment {
+    package static let values: [String: String] = isShellLookupDisabled ? [:] : loadFromShell()
 
-    static func value(for name: String) -> String? {
+    /// A process started from a terminal already inherits the shell
+    /// environment, so the command-line tool sets `BACKTRACE_NO_LOGIN_SHELL`
+    /// and skips starting an interactive shell. The lookup also needs zsh,
+    /// which many Linux machines do not have.
+    package static var isShellLookupDisabled: Bool {
+        ProcessInfo.processInfo.environment["BACKTRACE_NO_LOGIN_SHELL"] != nil
+            || !FileManager.default.isExecutableFile(atPath: "/bin/zsh")
+    }
+
+    package static func value(for name: String) -> String? {
         if let inherited = ProcessInfo.processInfo.environment[name], !inherited.isEmpty {
             return inherited
         }
         return values[name]
     }
 
-    static func loadFromShell(
+    package static func loadFromShell(
         extraEnvironment: [String: String] = [:],
         currentDirectory: URL = FileManager.default.homeDirectoryForCurrentUser
     ) -> [String: String] {
@@ -44,12 +53,12 @@ enum LoginShellEnvironment {
     }
 }
 
-enum ClaudeConfigDirectories {
+package enum ClaudeConfigDirectories {
     /// Every Claude Code configuration directory Backtrace should read, in the
     /// order they are presented: the default location, then the one the shell
     /// points at, then the ones the person added. Nothing else on disk is
     /// looked at; extra profiles are opt-in through Settings.
-    static func resolve(
+    package static func resolve(
         home: URL,
         added: [String] = [],
         hidden: Set<String> = []
@@ -83,14 +92,14 @@ enum ClaudeConfigDirectories {
         return resolved
     }
 
-    static func defaultURL(home: URL) -> URL {
+    package static func defaultURL(home: URL) -> URL {
         home.appendingPathComponent(".claude", isDirectory: true).standardizedFileURL
     }
 
     /// Checks a hand-typed path before it becomes a config directory. Accepts
     /// `~/.claude-work`, a full path, or a bare name relative to the home
     /// directory, and explains itself when it cannot use what it was given.
-    static func validate(
+    package static func validate(
         _ input: String,
         home: URL,
         existing: [ClaudeConfigDirectory]

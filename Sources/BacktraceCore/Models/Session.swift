@@ -1,6 +1,6 @@
 import Foundation
 
-enum SessionSourceFormat: String, Codable, Hashable, Sendable {
+package enum SessionSourceFormat: String, Codable, Hashable, Sendable {
     case codexJSONL
     case claudeJSONL
     case grokJSON
@@ -8,26 +8,26 @@ enum SessionSourceFormat: String, Codable, Hashable, Sendable {
     case openCodeCLI
 }
 
-struct AssistantSession: Identifiable, Hashable, Sendable {
-    let assistant: AssistantKind
-    let sessionID: String
-    let title: String
-    let summary: String?
-    let projectPath: String?
-    let gitBranch: String?
-    let model: String?
-    let createdAt: Date?
-    let updatedAt: Date
-    let messageCount: Int?
-    let fileSize: Int64
-    let sourceURL: URL
-    let sourceFormat: SessionSourceFormat
-    let isArchived: Bool
+package struct AssistantSession: Identifiable, Hashable, Sendable {
+    package let assistant: AssistantKind
+    package let sessionID: String
+    package let title: String
+    package let summary: String?
+    package let projectPath: String?
+    package let gitBranch: String?
+    package let model: String?
+    package let createdAt: Date?
+    package let updatedAt: Date
+    package let messageCount: Int?
+    package let fileSize: Int64
+    package let sourceURL: URL
+    package let sourceFormat: SessionSourceFormat
+    package let isArchived: Bool
     /// Claude Code sessions remember which config directory they came from, so
     /// the resume command can point Claude Code back at the same one.
-    var configDirectory: ClaudeConfigDirectory? = nil
+    package var configDirectory: ClaudeConfigDirectory? = nil
 
-    var id: String {
+    package var id: String {
         let base = "\(assistant.rawValue):\(sessionID)"
         // Preserve IDs for the default profile so existing favorites and tags
         // survive, while keeping copied sessions in other profiles distinct.
@@ -37,12 +37,12 @@ struct AssistantSession: Identifiable, Hashable, Sendable {
         return "\(base):\(configDirectory.id)"
     }
 
-    var projectName: String {
+    package var projectName: String {
         guard let projectPath, !projectPath.isEmpty else { return "Unknown project" }
         return URL(fileURLWithPath: projectPath).lastPathComponent
     }
 
-    var resumeCommand: String {
+    package var resumeCommand: String {
         let launch: String
         switch assistant {
         case .codex:
@@ -68,7 +68,7 @@ struct AssistantSession: Identifiable, Hashable, Sendable {
         return "cd \(projectPath.shellQuoted) && \(launch)"
     }
 
-    var searchableText: String {
+    package var searchableText: String {
         [
             title,
             summary,
@@ -85,30 +85,30 @@ struct AssistantSession: Identifiable, Hashable, Sendable {
     }
 }
 
-enum TranscriptRole: String, Hashable, Sendable {
+package enum TranscriptRole: String, Hashable, Sendable {
     case user
     case assistant
     case tool
     case system
 }
 
-struct TranscriptEntry: Identifiable, Hashable, Sendable {
-    let id: String
-    let role: TranscriptRole
-    let text: String
-    let timestamp: Date?
+package struct TranscriptEntry: Identifiable, Hashable, Sendable {
+    package let id: String
+    package let role: TranscriptRole
+    package let text: String
+    package let timestamp: Date?
 }
 
-struct TranscriptPreview: Sendable {
-    let entries: [TranscriptEntry]
-    let isTruncated: Bool
+package struct TranscriptPreview: Sendable {
+    package let entries: [TranscriptEntry]
+    package let isTruncated: Bool
 
-    static let empty = TranscriptPreview(entries: [], isTruncated: false)
+    package static let empty = TranscriptPreview(entries: [], isTruncated: false)
 }
 
-struct ScanResult: Sendable {
-    let installations: [AssistantInstallation]
-    let sessions: [AssistantSession]
-    let claudeConfigDirectories: [ClaudeConfigDirectory]
-    let warnings: [String]
+package struct ScanResult: Sendable {
+    package let installations: [AssistantInstallation]
+    package let sessions: [AssistantSession]
+    package let claudeConfigDirectories: [ClaudeConfigDirectory]
+    package let warnings: [String]
 }

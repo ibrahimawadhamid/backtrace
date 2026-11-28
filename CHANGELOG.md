@@ -4,6 +4,16 @@ All notable Backtrace changes are documented here. The project follows semantic 
 
 ## [Unreleased]
 
+### Added
+
+- A `backtrace` command for macOS and Linux with an interactive picker plus `list`, `show`, `resume` and `command` subcommands, and JSON output. Install it with `make install-cli`.
+- Linux support for the session scanner and parsers, which now live in a separate `BacktraceCore` library shared by the app and the command.
+
+### Changed
+
+- Scanning reads only the start and end of each transcript instead of loading whole files, and parses files on all cores. A Linux history of 2,600 transcripts (11 GB) went from 15 seconds to under 3.
+- `make` uses `/Applications/Xcode.app` when the Command Line Tools are selected, since they cannot build the SwiftUI app.
+
 ## [0.2.0] - 2026-08-12
 
 ### Added

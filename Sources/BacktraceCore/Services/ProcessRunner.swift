@@ -1,16 +1,16 @@
 import Foundation
 
-struct ProcessResult: Sendable {
-    let status: Int32
-    let output: Data
+package struct ProcessResult: Sendable {
+    package let status: Int32
+    package let output: Data
 
-    var text: String {
+    package var text: String {
         String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
-enum ProcessRunner {
-    static func run(
+package enum ProcessRunner {
+    package static func run(
         executable: URL,
         arguments: [String],
         currentDirectory: URL? = nil,
@@ -24,7 +24,7 @@ enum ProcessRunner {
         ).run()
     }
 
-    static func runCancellable(
+    package static func runCancellable(
         executable: URL,
         arguments: [String],
         currentDirectory: URL? = nil,

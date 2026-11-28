@@ -1,24 +1,24 @@
 import Foundation
 
-struct OpenCodeProvider: SessionProvider {
-    let assistant = AssistantKind.openCode
-    let root: URL
-    let executableURL: URL?
-    let home: URL
+package struct OpenCodeProvider: SessionProvider {
+    package let assistant = AssistantKind.openCode
+    package let root: URL
+    package let executableURL: URL?
+    package let home: URL
 
-    init(home: URL, executableURL: URL?) {
+    package init(home: URL, executableURL: URL?) {
         self.home = home
         root = AssistantKind.openCode.defaultHistoryRoots(home: home)[0]
         self.executableURL = executableURL
     }
 
-    init(root: URL, executableURL: URL? = nil, home: URL) {
+    package init(root: URL, executableURL: URL? = nil, home: URL) {
         self.root = root
         self.executableURL = executableURL
         self.home = home
     }
 
-    func sessions() throws -> [AssistantSession] {
+    package func sessions() throws -> [AssistantSession] {
         var byID: [String: AssistantSession] = [:]
         let legacyRoot = root.appendingPathComponent("storage/session", isDirectory: true)
         for url in FileMetadata.files(below: legacyRoot, extensions: ["json"]) {
